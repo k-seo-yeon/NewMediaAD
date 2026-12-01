@@ -34,6 +34,11 @@ button:focus:not(:focus-visible){outline:none}
 .dots{display:flex;gap:6px}
 .dots span{width:8px;height:8px;border-radius:99px;background:#B1B3B5;transition:all .3s var(--ease)}
 .dots span.on{width:24px;background:var(--fg1)}
+.demo{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px dashed var(--border);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--fg3)}
+.demo div{display:flex;align-items:center;gap:8px;flex:none}
+.demo b{font-size:14px;color:var(--fg1);min-width:48px;text-align:center}
+.demo button{width:28px;height:28px;border-radius:99px;border:1.5px solid var(--border);background:#fff;font-size:16px;line-height:1;color:var(--fg1);padding:0}
+.demo button:disabled{opacity:.35;cursor:default}
 .restart{align-self:flex-start;border:1.5px solid var(--border);background:transparent;border-radius:99px;padding:10px 16px;font-size:14px;font-weight:700;color:var(--fg1)}
 
 /* phone */
@@ -71,6 +76,15 @@ button:focus:not(:focus-visible){outline:none}
 .opt[aria-checked="true"]{border:1.5px solid var(--mint5);background:var(--mint1)}
 .opt[aria-checked="true"] .rd{background:var(--fg1);border-color:var(--fg1)}
 .opt[aria-checked="true"] .rd::after{content:"";width:8px;height:8px;border-radius:99px;background:var(--mint5)}
+.zero{font-size:15px;font-weight:800;color:var(--mint8);white-space:nowrap}
+.perk{margin-top:6px;display:flex;align-items:center;gap:8px;background:var(--mint1);border-radius:10px;padding:9px 12px;font-size:14px;transition:background .2s}
+.opt[aria-checked="true"] .perk{background:#fff}
+.perk .mini{margin-left:auto;display:flex;gap:3px}
+.perk .mini i{width:12px;height:6px;border-radius:99px;background:var(--line)}
+.perk .mini i.on{background:var(--mint7)}
+.perk .mini i.next{background:var(--mint5);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.perk .mini i.next{animation:none}}
 .seg{flex:1;height:42px;border-radius:9999px;border:1px solid var(--border);background:#fff;font-size:14px;font-weight:500;color:var(--fg2)}
 .seg[aria-pressed="true"]{background:var(--fg1);border-color:var(--fg1);color:#fff;font-weight:700}
 
@@ -160,6 +174,10 @@ button:focus:not(:focus-visible){outline:none}
   <span class="stepname" id="stepname"></span>
   <h2 class="display" id="steptitle"></h2>
   <p id="stepdesc"></p>
+  <div class="demo">
+    <span>시연 설정<br><b style="font-size:13px;color:var(--fg2);min-width:0">주문 전 단골 그릇</b></span>
+    <div><button type="button" data-dangol="-1" aria-label="한 칸 줄이기">−</button><b id="dangolVal">3 / 5칸</b><button type="button" data-dangol="1" aria-label="한 칸 늘리기">+</button></div>
+  </div>
   <button class="restart" id="restart" type="button">처음부터 다시 보기</button>
 </aside>
 
@@ -221,8 +239,8 @@ button:focus:not(:focus-visible){outline:none}
         <span style="font-size:13px;color:var(--fg3)"><span style="color:#E8B100" aria-hidden="true">★</span> 4.7 (277) · 약 43분 · 배달팁 900원 · 793m</span>
         <span style="display:flex;gap:4px;flex-wrap:wrap"><span class="chip mint">그릇 배달 가능</span><span class="chip" style="background:var(--bg);color:var(--fg2)">매장과 같은 가격</span></span>
         <span style="display:flex;align-items:center;gap:8px;background:var(--mint1);border-radius:10px;padding:8px 10px;margin-top:2px">
-          <svg width="32" height="24" viewBox="0 0 200 150" aria-hidden="true"><defs><clipPath id="bs"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs><g clip-path="url(#bs)"><rect x="0" y="40" width="200" height="110" fill="#fff"/><rect x="0" y="84" width="200" height="66" fill="#00A39B"/></g><path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="10"/></svg>
-          <span style="font-size:12px"><b>내 단골 그릇 3 / 5칸</b> · 두 번 더 채우면 사장님 서비스</span>
+          <svg width="32" height="24" viewBox="0 0 200 150" aria-hidden="true"><defs><clipPath id="bs"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs><g clip-path="url(#bs)"><rect x="0" y="40" width="200" height="110" fill="#fff"/><rect id="storeFill" x="0" y="84" width="200" height="66" fill="#00A39B"/></g><path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="10"/></svg>
+          <span style="font-size:12px" id="storeDangol"><b>내 단골 그릇 3 / 5칸</b> · 두 번 더 채우면 사장님 서비스</span>
         </span>
       </button>
       <button class="store" type="button" data-soon>
@@ -343,10 +361,14 @@ button:focus:not(:focus-visible){outline:none}
         <div role="radiogroup" aria-labelledby="rcvlabel" style="display:flex;flex-direction:column;gap:10px">
           <button class="opt" type="button" role="radio" aria-checked="false" data-rcv="bowl">
             <span class="rd"></span>
-            <span style="display:flex;flex-direction:column;gap:4px">
-              <b style="font-size:15px">그릇에 담아 받기</b>
+            <span style="flex:1;display:flex;flex-direction:column;gap:4px">
+              <span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15px">그릇에 담아 받기</b><b class="zero">추가 0원</b></span>
               <span style="font-size:13px;color:var(--fg2)">다 드시면 문 앞에 두세요, 치워 드려요</span>
-              <span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px"><span class="chip mint" style="background:#fff">추가 0원</span><span class="chip mint" style="background:#fff">500원 적립</span><span class="chip mint" style="background:#fff">단골 그릇 +1칸</span></span>
+              <span class="perk">
+                <svg width="20" height="15" viewBox="0 0 200 150" aria-hidden="true"><path d="M10 40h180a90 90 0 0 1-180 0z" fill="#0CEFD3" stroke="#181A1C" stroke-width="14"/></svg>
+                <b>단골 그릇 +1칸</b>
+                <span class="mini" id="cartMini" role="img" aria-label="5칸 중 3칸, 이번 주문으로 4칸"><i class="on"></i><i class="on"></i><i class="on"></i><i class="next"></i><i></i></span>
+              </span>
             </span>
           </button>
           <button class="opt" type="button" role="radio" aria-checked="false" data-rcv="disposable">
@@ -517,7 +539,7 @@ button:focus:not(:focus-visible){outline:none}
   <section class="view fillview" data-step="4" aria-label="그릇 한 칸 채움">
     <div style="padding:40px 24px 8px;display:flex;flex-direction:column;align-items:center;gap:14px">
       <span class="chip black" style="font-size:13px;padding:5px 12px">엽기떡볶이 숭실대점 · 단골 그릇</span>
-      <svg width="210" height="158" viewBox="0 0 200 150" role="img" aria-label="5칸 중 4칸이 채워진 그릇">
+      <svg width="210" height="158" viewBox="0 0 200 150" role="img" id="fillsvg" aria-label="5칸 중 4칸이 채워진 그릇">
         <defs><clipPath id="bowlclip"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs>
         <path d="M16 46h180a90 90 0 0 1-180 0z" fill="#181A1C"/>
         <g clip-path="url(#bowlclip)">
@@ -527,7 +549,7 @@ button:focus:not(:focus-visible){outline:none}
         <path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="5"/>
         <path d="M78 26c0-8 8-8 8-16M100 26c0-8 8-8 8-16M122 26c0-8 8-8 8-16" fill="none" stroke="#181A1C" stroke-width="4" stroke-linecap="round"/>
       </svg>
-      <div class="display" style="font-size:36px;line-height:1.1;text-align:center">한 칸<br>채워졌어요!</div>
+      <div class="display" style="font-size:36px;line-height:1.1;text-align:center" id="fillTitle">한 칸<br>채워졌어요!</div>
       <div style="font-size:15px;font-weight:500" id="fillcount">3 / 5칸</div>
     </div>
     <div style="flex:1"></div>
@@ -537,7 +559,7 @@ button:focus:not(:focus-visible){outline:none}
       <div class="strike"><b>✓</b><span>빨간 기름 헹구기</span></div>
       <div class="strike"><b>✓</b><span>분리배출하러 나가기</span></div>
       <div class="sum" id="sum" style="background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:14px">+500원 적립</b><span style="font-size:12px;color:var(--fg3)">일회용기 3개를 안 쓰셨어요</span>
+        <b style="font-size:14px">일회용기 3개 절약</b><span style="font-size:12px;color:var(--fg3)">설거지·분리배출 0번</span>
       </div>
       <button class="btn" type="button" data-go="5">내 그릇장 보기 ›</button>
     </div>
@@ -555,8 +577,8 @@ button:focus:not(:focus-visible){outline:none}
             <b style="font-size:12px">국밥집</b><span class="chip black" style="font-size:10px">서비스 도착</span>
           </button>
           <button class="bowlbtn" type="button" aria-pressed="true" data-shop="yeop">
-            <svg width="80" height="60" viewBox="0 0 200 150" aria-hidden="true"><defs><clipPath id="bb"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs><path d="M16 46h180a90 90 0 0 1-180 0z" fill="#181A1C"/><g clip-path="url(#bb)"><rect x="0" y="40" width="200" height="110" fill="#fff"/><rect x="0" y="62" width="200" height="88" fill="#00A39B"/></g><path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="7"/></svg>
-            <b style="font-size:12px">엽기떡볶이</b><span style="font-size:11px;font-weight:700">4 / 5</span>
+            <svg width="80" height="60" viewBox="0 0 200 150" aria-hidden="true"><defs><clipPath id="bb"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs><path d="M16 46h180a90 90 0 0 1-180 0z" fill="#181A1C"/><g clip-path="url(#bb)"><rect x="0" y="40" width="200" height="110" fill="#fff"/><rect id="shelfFill" x="0" y="62" width="200" height="88" fill="#00A39B"/></g><path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="7"/></svg>
+            <b style="font-size:12px">엽기떡볶이</b><span style="font-size:11px;font-weight:700" id="shelfCount">4 / 5</span>
           </button>
           <button class="bowlbtn" type="button" aria-pressed="false" data-shop="hk">
             <svg width="80" height="60" viewBox="0 0 200 150" aria-hidden="true"><defs><clipPath id="bc"><path d="M10 40h180a90 90 0 0 1-180 0z"/></clipPath></defs><path d="M16 46h180a90 90 0 0 1-180 0z" fill="#181A1C"/><g clip-path="url(#bc)"><rect x="0" y="40" width="200" height="110" fill="#fff"/><rect x="0" y="118" width="200" height="32" fill="#00A39B"/></g><path d="M10 40h180a90 90 0 0 1-180 0z" fill="none" stroke="#181A1C" stroke-width="7"/></svg>
@@ -605,13 +627,39 @@ const STEPS = {
   "5":  {n:5, name:"STEP 5 · 계속 쓰게 만드는 장치", title:"내 그릇장", desc:"단골 그릇은 다회용기로 받을 때만 채워져요. 그릇이 꽉 차면 사장님이 서비스를 줘요. 그릇을 눌러 보세요."}
 };
 const SHOPS = {
-  gukbap:{name:"국밥집", n:5, sub:"그릇이 꽉 찼어요! 사장님 서비스가 도착했어요", order:"순대국 · 다대기 많이 · 그릇으로 받기"},
-  yeop:{name:"엽기떡볶이 숭실대점", n:4, sub:"한 칸 더 채우면 사장님 서비스", order:"엽기떡볶이 · 엽기오뎅 · 덜매운맛 · 그릇으로 받기"},
-  hk:{name:"홍콩반점", n:1, sub:"4칸 더 채우면 사장님 서비스", order:"짬뽕 · 면 따로 · 그릇으로 받기"}
+  gukbap:{name:"국밥집", n:5, sub:"그릇이 꽉 찼어요! 사장님 서비스가 도착했어요"},
+  yeop:{name:"엽기떡볶이 숭실대점", n:4, sub:"한 칸 더 채우면 사장님 서비스"},
+  hk:{name:"홍콩반점", n:1, sub:"4칸 더 채우면 사장님 서비스"}
 };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let rcv = null, toastT, keeping = null, cur = null, prev = null;
+
+/* 단골 그릇 상태: 한 곳에서 관리하고 모든 화면이 이 값을 따라감 */
+const FULL = 5, KNUM = ['','한','두','세','네','다섯'];
+let dangol = 3;        // 이번 주문 전 엽떡 단골 그릇 칸 수 (0~4)
+let returned = false;  // 이번 그릇을 반납했는지
+const yeopNow = () => Math.min(FULL, dangol + (returned ? 1 : 0));
+const fillY = n => 150 - 22*n, fillH = n => 22*n;   // 그릇 SVG 채움 높이 (칸당 22)
+const setFill = (el, n) => { el.setAttribute('y', fillY(n)); el.setAttribute('height', fillH(n)); };
+const remainText = n => n >= FULL ? '그릇이 꽉 찼어요! 사장님 서비스가 도착했어요' : `${KNUM[FULL-n]} 번 더 채우면 사장님 서비스`;
+
+function renderDangol(){
+  const now = yeopNow();
+  $('#dangolVal').textContent = `${dangol} / ${FULL}칸`;
+  $('[data-dangol="-1"]').disabled = dangol <= 0;
+  $('[data-dangol="1"]').disabled = dangol >= FULL-1;
+  // 가게 목록: 주문 전 기준
+  setFill($('#storeFill'), now);
+  $('#storeDangol').innerHTML = `<b>내 단골 그릇 ${now} / ${FULL}칸</b> · ${remainText(now)}`;
+  // 장바구니: 지금 칸 + 이번 주문으로 채워질 칸
+  $('#cartMini').innerHTML = Array.from({length:FULL},(_,i)=>`<i class="${i<dangol?'on':i===dangol?'next':''}"></i>`).join('');
+  $('#cartMini').setAttribute('aria-label', `5칸 중 ${dangol}칸, 이번 주문으로 ${dangol+1}칸`);
+  // 내 그릇장 선반
+  setFill($('#shelfFill'), now);
+  $('#shelfCount').innerHTML = now >= FULL ? '<span class="chip black" style="font-size:10px">서비스 도착</span>' : `${now} / ${FULL}`;
+  const sel = $('.bowlbtn[aria-pressed="true"]'); showShop(sel ? sel.dataset.shop : 'yeop');
+}
 const PICK0 = {menu:"엽기오뎅", taste:"덜매운맛"}, DLV0 = {name:"알뜰배달", tip:900};
 let pick = {...PICK0}, dlv = {...DLV0}, trackT = [], rafId;
 const won = n => n.toLocaleString('ko-KR')+'원';
@@ -681,10 +729,13 @@ function playLevel(){
 }
 
 function playFill(){
-  const r=$('#fillrect'); r.setAttribute('y','84'); r.setAttribute('height','66'); $('#fillcount').textContent='3 / 5칸';
+  const a = dangol, b = Math.min(FULL, dangol+1), r=$('#fillrect');
+  setFill(r, a); $('#fillcount').textContent=`${a} / ${FULL}칸`;
+  $('#fillTitle').innerHTML = b>=FULL ? '그릇이<br>꽉 찼어요!' : '한 칸<br>채워졌어요!';
+  $('#fillsvg').setAttribute('aria-label', `5칸 중 ${b}칸이 채워진 그릇`);
   $$('.strike').forEach(s=>s.classList.remove('done')); $('#sum').classList.remove('show');
-  setTimeout(()=>{r.setAttribute('y','62'); r.setAttribute('height','88');}, 350);
-  setTimeout(()=>{$('#fillcount').innerHTML='4 / 5칸 · 한 번 더 채우면 <b>사장님 서비스</b>';}, 900);
+  setTimeout(()=>setFill(r, b), 350);
+  setTimeout(()=>{$('#fillcount').innerHTML = b>=FULL ? `${FULL} / ${FULL}칸 · <b>사장님 서비스 도착!</b>` : `${b} / ${FULL}칸 · ${KNUM[FULL-b]} 번 더 채우면 <b>사장님 서비스</b>`;}, 900);
   $$('.strike').forEach((s,i)=>setTimeout(()=>s.classList.add('done'), 1100+i*350));
   setTimeout(()=>$('#sum').classList.add('show'), 2200);
 }
@@ -692,19 +743,16 @@ function playFill(){
 function showShop(key){
   const s=SHOPS[key];
   $$('.bowlbtn').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.shop===key)));
-  const n = (key==='yeop' && keeping) ? 3 : s.n;
+  const n = key==='yeop' ? yeopNow() : s.n;
+  const sub = key==='yeop' ? remainText(n) : s.sub;
   const stamps = Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
   const keepNote = (key==='yeop' && keeping)
-    ? `<div style="background:var(--or1);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45"><b style="color:var(--or7)">냉장고에 보관 중 · ${keeping}까지 반납</b><br><span style="color:var(--fg2)">반납하면 도장이 찍혀 4칸이 돼요</span></div>`
-    : `<span style="font-size:13px;color:var(--fg2)">${s.sub}</span>`;
+    ? `<div style="background:var(--or1);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45"><b style="color:var(--or7)">냉장고에 보관 중 · ${keeping}까지 반납</b><br><span style="color:var(--fg2)">반납하면 도장이 찍혀 ${Math.min(FULL,dangol+1)}칸이 돼요</span></div>`
+    : `<span style="font-size:13px;color:var(--fg2)">${sub}</span>`;
   $('#detail').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">${s.name}</b><span class="chip mint">✓ 단골 ${n}회째</span></div>
     <div class="stamps" aria-label="5칸 중 ${n}칸">${stamps}</div>
-    ${keepNote}
-    <div style="height:1px;background:var(--line)"></div>
-    <b style="font-size:14px">늘 먹던 걸로</b>
-    <span style="font-size:13px;color:var(--fg2)">${s.order}</span>
-    <button class="btn" type="button" style="height:48px;font-size:15px" data-reorder="${key}">단골메뉴 바로 주문하기 ›</button>`;
+    ${keepNote}`;
 }
 
 document.addEventListener('click', e=>{
@@ -726,13 +774,17 @@ document.addEventListener('click', e=>{
     $('#orderBtn').disabled=false; orderLabel();
     return;
   }
+  const dg=e.target.closest('[data-dangol]');
+  if(dg){
+    dangol=Math.max(0, Math.min(FULL-1, dangol + Number(dg.dataset.dangol)));
+    renderDangol(); if(cur==='4') playFill();
+    return;
+  }
   const k=e.target.closest('[data-keep]');
   if(k){$$('[data-keep]').forEach(b=>b.setAttribute('aria-pressed', String(b===k)));return;}
   const w=e.target.closest('[data-when]');
   if(w){$$('[data-when]').forEach(b=>b.setAttribute('aria-pressed', String(b===w)));return;}
-  const b=e.target.closest('.bowlbtn'); if(b){showShop(b.dataset.shop);return;}
-  const r=e.target.closest('[data-reorder]'); if(r){toast(`${SHOPS[r.dataset.reorder].name} 주문 완료 · 그릇으로 보내 드려요`);return;}
-});
+  const b=e.target.closest('.bowlbtn'); if(b){showShop(b.dataset.shop);return;}});
 
 $('#orderBtn').addEventListener('click', ()=>{
   if(!rcv) return;
@@ -752,6 +804,7 @@ $('#thanksBtn').addEventListener('click', ()=>{
   const when=$('[data-when][aria-pressed="true"]').dataset.when;
   const msg=$('#msg').value.trim();
   toast(`회수 신청 완료 (${when})${msg?' · 사장님께 인사 전달':''}`);
+  returned=true; renderDangol();
   setTimeout(()=>go('4'), 1000);
 });
 
@@ -768,23 +821,24 @@ $('#keepBtn').addEventListener('click', ()=>{
 });
 
 $('#thanksBtn2').addEventListener('click', ()=>{
-  keeping=null; showShop('yeop');
+  keeping=null; returned=true; renderDangol();
   toast('회수 신청 완료 · 남은 음식은 업체가 처리해요');
   setTimeout(()=>go('4'), 1000);
 });
 
 $('#restart').addEventListener('click', ()=>{
-  rcv=null; keeping=null;
+  rcv=null; keeping=null; returned=false;
   $$('[data-keep]').forEach((b,i)=>b.setAttribute('aria-pressed', String(i===0))); $$('[data-rcv]').forEach(b=>b.setAttribute('aria-checked','false'));
   const btn=$('#orderBtn'); btn.disabled=true; btn.textContent='받는 방법을 골라 주세요';
   pick={...PICK0}; dlv={...DLV0};
   $$('[data-pick]').forEach(b=>b.setAttribute('aria-checked', String(pick[b.dataset.pick]===b.dataset.val)));
   setChecked('[data-dlv]', b=>b.dataset.dlv===dlv.name);
   $('#cartOpt').textContent=`${pick.menu} · ${pick.taste}`; syncPay();
-  showShop('yeop'); go('h');
+  showShop('yeop'); renderDangol(); go('h');
 });
 
 showShop('yeop');
+renderDangol();
 go('h');
 </script>
 </body>
